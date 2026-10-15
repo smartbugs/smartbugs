@@ -1,0 +1,14 @@
+name: EVMLiSA (conservative)
+version: "#44ae6dd"
+origin: https://github.com/lisa-analyzer/evm-lisa
+info: EVMLiSA in conservative mode - jumps the analysis cannot resolve are linked to all jump destinations - with default abstract domain sizes, as in the authors' benchmark scripts. Slower and noisier than evmlisa. Not guaranteed sound - jumps counted as resolved can still lack reachable targets, so warnings may be missing without any info.
+image: smartbugs/evmlisa:44ae6dd
+# scripts and parser are shared with tools/evmlisa; only the options below differ
+bin: ../evmlisa/scripts
+parser: ../evmlisa/parser.py
+output: /output/
+solidity:
+    entrypoint: "'$BIN/do_solidity.sh' '$FILENAME' '$TIMEOUT' '$BIN' '$MAIN' '--link-unsound-jumps-to-all-jumpdest'"
+    solc: yes
+runtime:
+    entrypoint: "'$BIN/do_runtime.sh' '$FILENAME' '$TIMEOUT' '$BIN' '--link-unsound-jumps-to-all-jumpdest'"
