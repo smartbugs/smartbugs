@@ -1,0 +1,42 @@
+# Mapping of EVMLiSA's checker warnings to SWC/DASP.
+# EVMLiSA distinguishes DEFINITE and POSSIBLE warnings for tx.origin and randomness;
+# POSSIBLE means the tainted value only possibly reaches the sink.
+# Keep both copies identical: SmartBugs reads tools/<id>/findings.yaml per tool.
+
+Reentrancy:
+    classification: SWC-107, DASP-1
+    method: Abstract interpretation of the EVM bytecode; reports an SSTORE that is reachable in the control-flow graph after a CALL whose target address is not statically known.
+    descr_short: State is written after an external call to an unknown address.
+    descr_long: The contract performs an external call (CALL) to an address that cannot be determined statically and afterwards modifies its storage (SSTORE). The callee may re-enter the contract before the state update. The reported address is the program counter of the SSTORE; the message lists the program counters of the calls. Note that EVMLiSA also reports calls with a gas stipend of 2300 (transfer/send).
+    severity: high
+
+Tx.Origin:
+    classification: SWC-115, DASP-2
+    method: Taint analysis of the EVM bytecode with ORIGIN as source and conditional jumps (JUMPI) as sink.
+    descr_short: A control-flow decision depends on tx.origin.
+    descr_long: The value of tx.origin (opcode ORIGIN) flows into a conditional jump, e.g. an authorization check. Using tx.origin for authorization allows phishing attacks; use msg.sender instead. The reported address is the program counter of the JUMPI.
+    severity: medium
+
+Tx.Origin (possible):
+    classification: SWC-115, DASP-2
+    method: Taint analysis of the EVM bytecode with ORIGIN as source and conditional jumps (JUMPI) as sink.
+    descr_short: A control-flow decision possibly depends on tx.origin.
+    descr_long: The value of tx.origin (opcode ORIGIN) may flow into a conditional jump; EVMLiSA could not decide this precisely. The reported address is the program counter of the JUMPI.
+    severity: low
+
+# DECISION (2026-10-03): the sources are TIMESTAMP, BLOCKHASH, DIFFICULTY/PREVRANDAO and BALANCE, and the
+# warning does not say which one triggered it, so the finding covers both SWC-116 (block values
+# as a proxy for time) and SWC-120 (weak randomness from chain attributes).
+Randomness Dependency:
+    classification: SWC-116, SWC-120, DASP-6, DASP-8
+    method: Taint analysis of the EVM bytecode with TIMESTAMP, BLOCKHASH, DIFFICULTY (PREVRANDAO) and BALANCE as sources and JUMP, JUMPI, SSTORE, SHA3 and RETURN as sinks.
+    descr_short: A block attribute or balance influences control flow, storage, hashing or the return value.
+    descr_long: A value derived from block.timestamp, blockhash, block.difficulty/prevrandao or an account balance reaches a jump, a storage write, a hash computation or the return value. Such values can be predicted or influenced by miners/validators and must not be used as a source of randomness or as a precise clock. The reported address is the program counter of the sink.
+    severity: low
+
+Randomness Dependency (possible):
+    classification: SWC-116, SWC-120, DASP-6, DASP-8
+    method: Same taint analysis as Randomness Dependency.
+    descr_short: A block attribute or balance possibly influences control flow, storage, hashing or the return value.
+    descr_long: A value derived from block.timestamp, blockhash, block.difficulty/prevrandao or an account balance may reach a jump, a storage write, a hash computation or the return value; EVMLiSA could not decide this precisely. The reported address is the program counter of the sink.
+    severity: low
