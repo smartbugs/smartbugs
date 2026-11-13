@@ -1,0 +1,12 @@
+name: SolAST
+version: "0.2.0"
+origin: https://github.com/Snovon/SolAST
+info: SolAST is an AST-based pattern scanner for Solidity source (parser @solidity-parser/parser, no compiler). It has 313 rules, many of them DeFi-specific, runs the 309 that its defaults enable, and favours recall over precision, so several findings per suspicious line are normal. Analyses any .sol file the parser accepts (pragmas 0.4.x to 0.8.x), one file at a time; imports are not resolved and not reported. Severity as SolAST reports it (critical/high/medium/low/informational), rule tier (core/extended) in each finding.
+# the image is built from tools/solast-0.2.0/docker (not on Docker Hub); SmartBugs only pulls
+image: smartbugs/solast:0.2.0
+bin: scripts
+output: /output/
+solidity:
+    entrypoint: "'$BIN/do_solidity.sh' '$FILENAME' '$TIMEOUT' '$BIN'"
+# no "solc" key on purpose: SolAST never calls a compiler, so SmartBugs needs no pragma and creates
+# a task for every .sol file (files without pragma included)

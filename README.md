@@ -7,7 +7,7 @@
 <a href="https://github.com/smartbugs/smartbugs/releases"><img alt="Smartbugs release" src="https://img.shields.io/github/release/smartbugs/smartbugs.svg"></a>
 <a href="https://github.com/smartbugs/smartbugs/blob/master/LICENSE"><img alt="Smartbugs license" src="https://img.shields.io/github/license/smartbugs/smartbugs.svg?color=blue"></a>
 <span class="badge-crypto"><a href="#support-and-donate" title="Donate to this project using Cryptocurrency"><img src="https://img.shields.io/badge/crypto-donate-red.svg" alt="crypto donate button" /></a></span>
-<a href="#Supported-Tools"><img alt="analysis tools" src="https://img.shields.io/badge/analysis tools-28-blue"></a>
+<a href="#Supported-Tools"><img alt="analysis tools" src="https://img.shields.io/badge/analysis tools-29-blue"></a>
 
 
 SmartBugs is an extensible platform with a uniform interface to tools
@@ -23,7 +23,7 @@ pages 2102-2105, IEEE Computer Society, 2023.
 
 ## Features
 
-- *28 supported tools, 3 modes* for analysing Solidity source
+- *29 supported tools, 3 modes* for analysing Solidity source
   code, deployment bytecode, and runtime code.
 
 - *Modular integration of analysers.* All it takes to add
@@ -77,6 +77,7 @@ pages 2102-2105, IEEE Computer Society, 2023.
 | [sFuzz](https://github.com/duytai/sFuzz) | 2019-03-01 (#48934c0) | :heavy_check_mark: |  |  |
 | [Slither](https://github.com/crytic/slither)  | 0.11.6 <sup>[2]</sup> | :heavy_check_mark: |                    |                    |
 | [Smartcheck](https://github.com/smartdec/smartcheck)         |  | :heavy_check_mark: |                    |                    |
+| [SolAST](https://github.com/Snovon/SolAST) <sup>[5]</sup> | 0.2.0 | :heavy_check_mark: |                    |                    |
 | [Solhint](https://github.com/protofire/solhint) | 6.0.0 <sup>[2]</sup> | :heavy_check_mark: |                    |                    |
 | [teEther](https://github.com/nescio007/teether)      | #04adf56 |                    |                    | :heavy_check_mark: |
 | [Vandal](https://github.com/usyd-blockchain/vandal)  | #d2b0043 |                    |                    | :heavy_check_mark: |
@@ -95,6 +96,8 @@ Oyente+ is maintained and handles recent EVM versions.
 **[3]** This tool may not be adequately configured and therefore may not produce useful results. Feel free to submit a fix.
 
 **[4]** LLM-based tools. They call an external API (DeepSeek by default, as the considerably cheaper option; OpenAI or any OpenAI-compatible endpoint via `GPTSCAN_PROVIDER` / `LLM_PROVIDER`) and need an API key at run time, LLMSmartAudit also a model id, passed as environment variables that SmartBugs forwards into the container (see the `env:` entry and the comments in their `config.yaml`). Every analysed contract costs API calls, which is why they are not part of `-t all`; select them explicitly with `-t gptscan` or `-t llmsmartaudit`.
+
+**[5]** SolAST parses Solidity source itself and needs no compiler, so the tool has no `solc` key and runs on every `.sol` file, pragma or not. Upstream describes the detectors as recall-oriented: expect several findings per suspicious line; the rule tier (`core`/`extended`) is in every finding. The image `smartbugs/solast:0.2.0` is not published yet; build it first with `docker build --platform linux/amd64 -t smartbugs/solast:0.2.0 tools/solast-0.2.0/docker`.
 
 ## Installation
 
