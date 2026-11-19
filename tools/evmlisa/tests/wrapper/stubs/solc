@@ -1,0 +1,21 @@
+#!/bin/sh
+# Stand-in for the compiler that SmartBugs copies to /sb/bin/solc (wrapper tests, see harness.py).
+# do_solidity.sh calls "solc --bin-runtime -o <dir> <file>"; this script records the arguments in
+# /stub/solc.argv and writes the prepared files /stub/solc-out/<Contract>.bin-runtime to <dir>.
+# /stub/solc.mode = "fail": compiler error on stderr, exit 1.
+
+for A in "$@"; do printf '%s\n' "$A"; done > /stub/solc.argv
+
+if [ -f /stub/solc.mode ] && [ "$(cat /stub/solc.mode)" = "fail" ]; then
+    echo "/sb/X.sol:3:5: Error: Expected ';' but got 'function'" >&2
+    exit 1
+fi
+
+OUT=""
+PREV=""
+for A in "$@"; do
+    [ "$PREV" = "-o" ] && OUT="$A"
+    PREV="$A"
+done
+mkdir -p "$OUT"
+cp /stub/solc-out/*.bin-runtime "$OUT"/
