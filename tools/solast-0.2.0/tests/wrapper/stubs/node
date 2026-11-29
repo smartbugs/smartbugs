@@ -1,0 +1,98 @@
+#!/bin/sh
+# Stand-in for Node in the wrapper tests (harness.py puts it first in PATH).
+# do_solidity.sh calls node twice: "node $BIN/count_imports.js <file>" and
+# "node $SOLAST_CLI scan --json --output <report> <file>". The first call goes to the image's own node; for the
+# second this script records its arguments and then behaves as the test asks, without running SolAST.
+#
+# Recorded in /stub (a folder of the test):  argv   the arguments of the scan call, one per line
+# Behaviour: /stub/mode (default "ok"); /stub/report holds the NDJSON report to write (default: empty)
+#   ok                  writes the report; exit 1 if it has a line, else 0 (as SolAST does)
+#   ok-exit:<n>         writes the report, exit n (a report and an exit code that contradict each other)
+#   parse-error         SolAST's parse error on stderr, empty report, exit 2
+#   detector-error      SolAST's message for a caught detector exception on stderr, empty report, exit 3
+#   crash               an uncaught exception with a Node stack trace on stderr, no report, exit 1
+#   crash-after-report  writes the report, then the stack trace, exit 1
+#   no-report:<n>       no report file, exit n
+#   exit:<n>            empty report, exit n
+#   hang                sleeps until killed
+#   slow:<s>            sleeps s seconds, then as ok
+#   ignore-term         sleeps and ignores SIGTERM: the wrapper's timeout cannot stop it, only a kill of the
+#                       container from outside does
+
+REAL=/usr/local/bin/node
+[ "$1" = "$SOLAST_CLI" ] || exec "$REAL" "$@"
+
+for A in "$@"; do printf '%s\n' "$A"; done > /stub/argv
+OUT=""
+PREV=""
+FILE=""
+for A in "$@"; do
+    [ "$PREV" = "--output" ] && OUT="$A"
+    PREV="$A"
+    FILE="$A"
+done
+
+MODE=ok
+[ -f /stub/mode ] && MODE=$(cat /stub/mode)
+
+write_report() {
+    if [ -f /stub/report ]; then cp /stub/report "$OUT"; else : > "$OUT"; fi
+}
+exit_by_report() {
+    if [ -s "$OUT" ]; then exit 1; else exit 0; fi
+}
+stack_trace() {
+    cat >&2 <<EOF
+/app/dist/cli.js:412
+        throw new TypeError("Cannot read properties of undefined (reading 'type')");
+        ^
+
+TypeError: Cannot read properties of undefined (reading 'type')
+    at visit (/app/dist/detectors/registry-engine.js:120:17)
+    at runScan (/app/dist/scan.js:88:9)
+    at Object.<anonymous> (/app/dist/cli.js:412:15)
+
+Node.js v20.20.2
+EOF
+}
+
+case "$MODE" in
+    ok)
+        write_report
+        exit_by_report ;;
+    ok-exit:*)
+        write_report
+        exit "${MODE#ok-exit:}" ;;
+    parse-error)
+        : > "$OUT"
+        echo "error: $FILE: could not parse: mismatched input '}' expecting ';' (3:0)" >&2
+        exit 2 ;;
+    detector-error)
+        : > "$OUT"
+        echo "error: $FILE: Detector run failed: boom" >&2
+        exit 3 ;;
+    crash)
+        stack_trace
+        exit 1 ;;
+    crash-after-report)
+        write_report
+        stack_trace
+        exit 1 ;;
+    no-report:*)
+        exit "${MODE#no-report:}" ;;
+    exit:*)
+        : > "$OUT"
+        exit "${MODE#exit:}" ;;
+    hang)
+        exec sleep 100000 ;;
+    slow:*)
+        sleep "${MODE#slow:}"
+        write_report
+        exit_by_report ;;
+    ignore-term)
+        trap '' TERM
+        while :; do sleep 1; done ;;
+    *)
+        echo "stub node: unknown mode $MODE" >&2
+        exit 99 ;;
+esac
