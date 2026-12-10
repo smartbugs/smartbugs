@@ -25,8 +25,9 @@ $T/integration/run_tests.sh           # the suite through ./smartbugs, about 9 m
 
 `run_tests.sh` runs both tools on the fixtures in `integration/contracts/` and on all SmartBugs
 samples, copies the results to `integration/results/`, checks them (`check.py`, writes
-`integration/REPORT.md`) and reparses them (`reparse_check.py`). The results folder and its archive
-`integration/results-raw.tar.xz` are ignored by SmartBugs' `.gitignore`.
+`integration/REPORT.md`) and reparses them (`reparse_check.py`). The results folder is ignored by
+SmartBugs' `.gitignore`. Its archive `integration/results-raw.tar.xz` is not (since SmartBugs 2.2.0), so
+it shows up as an untracked file after a run.
 
 ## 1. Parser (`parser/test_parser.py`)
 
