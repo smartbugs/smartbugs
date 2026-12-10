@@ -5,13 +5,13 @@ their sha256 compared with `results/INPUTS.sha256` recorded at run time).
 Integration failures must be 0; detection deviations are SolAST's behaviour against the ground truth.
 
 ```
-tests dir:          /Volumes/Data/Uni/TU Wien/Thesis/New/BA-Thesis/SolAST/smartbugs-fork/tools/solast-0.2.0/tests/integration
-SmartBugs dir:      /Volumes/Data/Uni/TU Wien/Thesis/New/BA-Thesis/SolAST/smartbugs-fork
+tests dir:          <SmartBugs checkout>/tools/solast-0.2.0/tests/integration
+SmartBugs dir:      <SmartBugs checkout>
 date (UTC):         2026-11-29T00:27:26Z
 repo commit:        ecd3b473da229b582fc385530f218202021beef7 (1 uncommitted changes)
 tool folders sha256: 01eedf434c13db0a684f9265d8756619e24cbaa241b84419a0c222791a8a7480
 SolAST image:       sha256:6eb83caf2c0a580371918c23c3e9772d5855609583a6be7ed39c4c73f57b47f9 amd64
-SmartBugs:          /Volumes/Data/Uni/TU Wien/Thesis/New/BA-Thesis/SolAST/smartbugs-fork (SmartBugs 2.1.6)
+SmartBugs:          <SmartBugs checkout> (SmartBugs 2.1.6)
 reparse: 92 task folders, 0 differ
 ```
 
