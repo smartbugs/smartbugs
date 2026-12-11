@@ -4,7 +4,7 @@ import platform
 import cpuinfo
 import sb.utils
 
-SB_VERSION = "2.2.0"
+SB_VERSION = "2.2.1"
 
 HOME = Path.home()
 SB_LOCAL = HOME / ".smartbugs"

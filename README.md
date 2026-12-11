@@ -95,7 +95,7 @@ Oyente+ is maintained and handles recent EVM versions.
 
 **[3]** This tool may not be adequately configured and therefore may not produce useful results. Feel free to submit a fix.
 
-**[4]** LLM-based tools. They call an external API (DeepSeek by default, as the considerably cheaper option; OpenAI or any OpenAI-compatible endpoint via `GPTSCAN_PROVIDER` / `LLM_PROVIDER`) and need an API key at run time, LLMSmartAudit also a model id, passed as environment variables that SmartBugs forwards into the container (see the `env:` entry and the comments in their `config.yaml`). Every analysed contract costs API calls, which is why they are not part of `-t all`; select them explicitly with `-t gptscan` or `-t llmsmartaudit`.
+**[4]** LLM-based tools. They call an external API (DeepSeek by default, as the considerably cheaper option; OpenAI or any OpenAI-compatible endpoint via `GPTSCAN_PROVIDER` / `LLM_PROVIDER`) and need an API key at run time, LLMSmartAudit also a model id, passed as environment variables that SmartBugs forwards into the container (see the `env:` entry and the comments in their `config.yaml`).
 
 **[5]** Available as `evmlisa` with the settings from the EVMLiSA paper (`--stack-size 40 --stack-set-size 10`) and as `evmlisa-conservative` with the settings from the authors' benchmark scripts (`--link-unsound-jumps-to-all-jumpdest`).
 
@@ -112,10 +112,10 @@ utilities allow the user to reparse analysis results at any time after
 the analysis and to extract the data into a form suitable for a
 database.
 
-As an example, the following commands analyse the contracts in the `samples` folder with all available tools and write the parsed output to `results.csv`.
+As an example, the following commands analyse the contracts in the `samples` folder with the tools `slither` and `mythril` and write the parsed output to `results.csv`.
 
 ```console
-./smartbugs -t all -f samples/* --timeout 600
+./smartbugs -t slither mythril -f samples/* --timeout 600
 ./reparse results
 ./results2csv -p results > results.csv
 ```
