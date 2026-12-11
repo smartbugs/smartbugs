@@ -97,7 +97,7 @@ Oyente+ is maintained and handles recent EVM versions.
 
 **[4]** LLM-based tools. They call an external API (DeepSeek by default, as the considerably cheaper option; OpenAI or any OpenAI-compatible endpoint via `GPTSCAN_PROVIDER` / `LLM_PROVIDER`) and need an API key at run time, LLMSmartAudit also a model id, passed as environment variables that SmartBugs forwards into the container (see the `env:` entry and the comments in their `config.yaml`). Every analysed contract costs API calls, which is why they are not part of `-t all`; select them explicitly with `-t gptscan` or `-t llmsmartaudit`.
 
-**[5]** Available as two tools: `evmlisa` uses the settings stated in the EVMLiSA paper (`--stack-size 40 --stack-set-size 10`); `evmlisa-conservative` links unresolved jumps to all jump destinations (`--link-unsound-jumps-to-all-jumpdest`, as in the authors' benchmark scripts). Neither configuration is guaranteed to be sound. The image `smartbugs/evmlisa:44ae6dd` is not published yet; build it first with `docker build --platform linux/amd64 -t smartbugs/evmlisa:44ae6dd tools/evmlisa/docker`. EVMLiSA analyses runtime code only (`.sol` and `.rt.hex`; plain `.hex` files get no task), and `evmlisa-conservative` can take up to about 30 minutes per contract, so run it with `--timeout`.
+**[5]** Available as `evmlisa` with the settings from the EVMLiSA paper (`--stack-size 40 --stack-set-size 10`) and as `evmlisa-conservative` with the settings from the authors' benchmark scripts (`--link-unsound-jumps-to-all-jumpdest`).
 
 ## Installation
 
