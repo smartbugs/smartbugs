@@ -1,0 +1,15 @@
+name: EVMLiSA
+version: "#44ae6dd"
+origin: https://github.com/lisa-analyzer/evm-lisa
+info: EVMLiSA is a static analyzer for EVM bytecode based on abstract interpretation (LiSA). It builds a control-flow graph and checks it for reentrancy, tx.origin and randomness/timestamp dependency. Settings as stated in the EVMLiSA paper (abstract stack size 40, stack-set size 10, non-conservative CFG). Not guaranteed sound - warnings may be missing without any info. See evmlisa-conservative for the variant that links unresolved jumps to all jump destinations.
+# the image is built from tools/evmlisa/docker (not on Docker Hub); SmartBugs only pulls
+image: smartbugs/evmlisa:44ae6dd
+bin: scripts
+output: /output/
+# the last entrypoint argument holds the EVMLiSA options; evmlisa-conservative differs only there
+solidity:
+    entrypoint: "'$BIN/do_solidity.sh' '$FILENAME' '$TIMEOUT' '$BIN' '$MAIN' '--stack-size 40 --stack-set-size 10'"
+    solc: yes
+runtime:
+    entrypoint: "'$BIN/do_runtime.sh' '$FILENAME' '$TIMEOUT' '$BIN' '--stack-size 40 --stack-set-size 10'"
+# no bytecode mode: EVMLiSA analyses runtime code only, so plain .hex files get no task
