@@ -7,8 +7,7 @@
 <a href="https://github.com/smartbugs/smartbugs/releases"><img alt="Smartbugs release" src="https://img.shields.io/github/release/smartbugs/smartbugs.svg"></a>
 <a href="https://github.com/smartbugs/smartbugs/blob/master/LICENSE"><img alt="Smartbugs license" src="https://img.shields.io/github/license/smartbugs/smartbugs.svg?color=blue"></a>
 <span class="badge-crypto"><a href="#support-and-donate" title="Donate to this project using Cryptocurrency"><img src="https://img.shields.io/badge/crypto-donate-red.svg" alt="crypto donate button" /></a></span>
-<a href="#Supported-Tools"><img alt="analysis tools" src="https://img.shields.io/badge/analysis tools-29-blue"></a>
-
+<a href="#Supported-Tools"><img alt="analysis tools" src="https://img.shields.io/badge/analysis tools-30-blue"></a>
 
 SmartBugs is an extensible platform with a uniform interface to tools
 that analyse blockchain programs for weaknesses and other properties,
@@ -23,7 +22,7 @@ pages 2102-2105, IEEE Computer Society, 2023.
 
 ## Features
 
-- *29 supported tools, 3 modes* for analysing Solidity source
+- *30 supported tools, 3 modes* for analysing Solidity source
   code, deployment bytecode, and runtime code.
 
 - *Modular integration of analysers.* All it takes to add
@@ -78,6 +77,7 @@ pages 2102-2105, IEEE Computer Society, 2023.
 | [sFuzz](https://github.com/duytai/sFuzz) | 2019-03-01 (#48934c0) | :heavy_check_mark: |  |  |
 | [Slither](https://github.com/crytic/slither)  | 0.11.6 <sup>[2]</sup> | :heavy_check_mark: |                    |                    |
 | [Smartcheck](https://github.com/smartdec/smartcheck)         |  | :heavy_check_mark: |                    |                    |
+| [SolAST](https://github.com/Snovon/SolAST) | 0.2.0 | :heavy_check_mark: |                    |                    |
 | [Solhint](https://github.com/protofire/solhint) | 6.0.0 <sup>[2]</sup> | :heavy_check_mark: |                    |                    |
 | [teEther](https://github.com/nescio007/teether)      | #04adf56 |                    |                    | :heavy_check_mark: |
 | [Vandal](https://github.com/usyd-blockchain/vandal)  | #d2b0043 |                    |                    | :heavy_check_mark: |
