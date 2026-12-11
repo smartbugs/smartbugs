@@ -1,0 +1,65 @@
+#!/bin/sh
+# Stand-in for the JVM in the wrapper tests (tests/wrapper/harness.py puts it first in PATH).
+# run_evmlisa.sh calls "java -jar <jar> --bytecode-path <file> ..."; this script records what it
+# was given and then behaves as the test asks, without running EVMLiSA.
+#
+# Recorded in /stub (a folder of the test):  <name>.argv  the arguments, one per line
+#                                            <name>.hex   the bytecode file as EVMLiSA would read it
+# Behaviour: /stub/<name>.mode (default "ok"); /stub/<name>.stdout is always printed first
+#   ok         /stub/<name>.stderr to stderr (EVMLiSA's JSON report; default: no findings), exit 0
+#   crash      Java stack trace on stderr, exit 1
+#   error      EVMLiSA's handled error {"error": ...} on stderr, exit 1
+#   exit:<n>   nothing on stderr, exit n
+#   hang       sleeps until killed
+#   slow:<s>   sleeps s seconds (until killed, if the timeout is shorter)
+#   ignore-term  sleeps and ignores SIGTERM: the wrapper's timeout cannot stop it, only a kill
+#              of the container from outside does
+
+HEX=""
+PREV=""
+for A in "$@"; do
+    [ "$PREV" = "--bytecode-path" ] && HEX="$A"
+    PREV="$A"
+done
+NAME=$(basename "$HEX" .hex)
+cp "$HEX" "/stub/$NAME.hex"
+for A in "$@"; do printf '%s\n' "$A"; done > "/stub/$NAME.argv"
+
+MODE=ok
+[ -f "/stub/$NAME.mode" ] && MODE=$(cat "/stub/$NAME.mode")
+[ -f "/stub/$NAME.stdout" ] && cat "/stub/$NAME.stdout"
+
+case "$MODE" in
+    ok)
+        if [ -f "/stub/$NAME.stderr" ]; then
+            cat "/stub/$NAME.stderr" >&2
+        else
+            # a report without findings
+            echo '{"vulnerabilities":{"reentrancy":0,"tx_origin":0,"tx_origin_possible":0,"randomness_dependency":0,"randomness_dependency_possible":0},"statistics":{"unsound_jumps":0,"maybe_unsound_jumps":0}}' >&2
+        fi
+        exit 0 ;;
+    crash)
+        {
+            echo 'Exception in thread "main" java.lang.NullPointerException'
+            echo '	at it.unipr.EVMLiSA.main(EVMLiSA.java:1)'
+            echo '	at java.base/java.lang.Thread.run(Thread.java:840)'
+        } >&2
+        exit 1 ;;
+    error)
+        echo '{"error":"Bytecode is null or empty."}' >&2
+        exit 1 ;;
+    exit:*)
+        exit "${MODE#exit:}" ;;
+    hang)
+        # exec: the timeout of run_evmlisa.sh must hit this process itself, as it hits the JVM
+        exec sleep 1000 ;;
+    slow:*)
+        exec sleep "${MODE#slow:}" ;;
+    ignore-term)
+        # an ignored signal stays ignored across exec
+        trap '' TERM
+        exec sleep 1000 ;;
+    *)
+        echo "stub java: unknown mode $MODE" >&2
+        exit 99 ;;
+esac

@@ -1,0 +1,736 @@
+{
+  "_comment": [
+    "Expected outcomes of the integration tests, checked by check.py.",
+    "Each case is run with both tools (evmlisa, evmlisa-conservative) unless 'tools' is given.",
+    "integration checks (must pass): errors, fails, infos, plus generic checks for every result",
+    "  (no fails unless expected, findings consistent with EVMLiSA's JSON counts, SARIF written).",
+    "detection checks (ground truth; a miss is EVMLiSA's behaviour, reported but not a test failure):",
+    "  require = finding names that must occur, any_of = at least one of the names must occur,",
+    "  forbid = finding names that must not occur ('*' = no finding at all),",
+    "  require_addresses = {finding name: [pcs]}: every pc must carry a finding of that name.",
+    "errors/fails/infos: lists of substrings that must occur; 'none' = the list must be empty.",
+    "2026-10-03 (after commit dda5601): fixtures made exploitable (v08 unchecked update, Solc040 deposit); new edge cases for library placeholders, uppercase/0X input, file names with spaces; inputs are checked against a manifest.",
+    "2026-10-03: run integ-limits with TopSinks.rt.hex, eleven concretely reachable tx.origin sinks behind one shared dynamic jump; require_addresses lists every expected pc. Both shipped configurations miss some of them without any info/error/fail, so this case documents a known EVMLiSA engine limitation (detection deviation), not an integration failure.",
+    "2026-11-19 (focused tests asked for on 4 Nov): exit_code = exit code SmartBugs recorded for the task; max_seconds = upper bound of the task duration; per_tool = {tool: fields} overriding the case for one tool; findings_exactly = {finding name: [pcs]} that must be the complete list of findings (an integration check, for regressions on EVMLiSA's output; {} = none); findings_differ_between_tools = the two tools must not report the same findings. no_task = the file is an input of the run but must not get a result. New runs integ-profiles (contracts/profiles/README.md) and integ-tasks (contracts/tasks/README.md). check.py also checks every result's entrypoint, image, parser, SARIF metadata and SARIF positions without an entry here."
+  ],
+  "runs": {
+    "integ-v04": {
+      "files": "contracts/v04/*",
+      "options": []
+    },
+    "integ-v08": {
+      "files": "contracts/v08/*",
+      "options": []
+    },
+    "integ-edge": {
+      "files": "contracts/edge/*",
+      "options": [
+        "--continue-on-errors"
+      ]
+    },
+    "integ-main": {
+      "files": "contracts/edge/WrongName.sol contracts/v04/MultiContract.sol",
+      "options": [
+        "--main",
+        "--continue-on-errors"
+      ]
+    },
+    "integ-timeout": {
+      "files": "contracts/timeout/*.rt.hex",
+      "options": [
+        "--timeout",
+        "60"
+      ],
+      "tools": [
+        "evmlisa-conservative"
+      ]
+    },
+    "integ-limits": {
+      "files": "contracts/limits/*.rt.hex",
+      "options": [
+        "--timeout",
+        "60"
+      ],
+      "_why": "the conservative configuration does not give a sound control-flow graph either; see contracts/limits/README.md"
+    },
+    "integ-profiles": {
+      "files": "contracts/profiles/*.rt.hex",
+      "options": [
+        "--timeout",
+        "120"
+      ],
+      "_why": "the two tool folders must keep differing exactly in the EVMLiSA options; see contracts/profiles/README.md"
+    },
+    "integ-tasks": {
+      "files": "contracts/tasks/*",
+      "options": [],
+      "_why": "task creation by file extension through the command line: .sol and .rt.hex get one task per tool, a plain .hex none; see contracts/tasks/README.md"
+    },
+    "integ-samples": {
+      "files": "SB:samples/*/*.sol SB:samples/*/*.rt.hex",
+      "options": [],
+      "tools": [
+        "evmlisa"
+      ],
+      "generic": true,
+      "_why": "robustness on all SmartBugs samples (solc 0.4.x-0.8.24); integration checks only (no errors, no fails), no ground truth"
+    }
+  },
+  "cases": [
+    {
+      "run": "integ-v04",
+      "file": "ReentrancyPos.sol",
+      "require": [
+        "Reentrancy"
+      ],
+      "forbid": [
+        "Tx.Origin",
+        "Tx.Origin (possible)"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v04",
+      "file": "ReentrancyPos.rt.hex",
+      "require": [
+        "Reentrancy"
+      ],
+      "forbid": [
+        "Tx.Origin",
+        "Tx.Origin (possible)"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v04",
+      "file": "ReentrancyNeg.sol",
+      "forbid": [
+        "Reentrancy"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v04",
+      "file": "ReentrancyNeg.rt.hex",
+      "forbid": [
+        "Reentrancy"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v04",
+      "file": "TxOriginPos.sol",
+      "require": [
+        "Tx.Origin"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v04",
+      "file": "TxOriginPos.rt.hex",
+      "require": [
+        "Tx.Origin"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v04",
+      "file": "TxOriginNeg.sol",
+      "forbid": [
+        "Tx.Origin",
+        "Tx.Origin (possible)"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v04",
+      "file": "TxOriginNeg.rt.hex",
+      "forbid": [
+        "Tx.Origin",
+        "Tx.Origin (possible)"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v04",
+      "file": "RandomnessPos.sol",
+      "any_of": [
+        "Randomness Dependency",
+        "Randomness Dependency (possible)"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v04",
+      "file": "RandomnessPos.rt.hex",
+      "any_of": [
+        "Randomness Dependency",
+        "Randomness Dependency (possible)"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v04",
+      "file": "RandomnessNeg.sol",
+      "forbid": [
+        "Randomness Dependency",
+        "Randomness Dependency (possible)"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v04",
+      "file": "RandomnessNeg.rt.hex",
+      "forbid": [
+        "Randomness Dependency",
+        "Randomness Dependency (possible)"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v04",
+      "file": "Clean.sol",
+      "forbid": [
+        "*"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v04",
+      "file": "Clean.rt.hex",
+      "forbid": [
+        "*"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v04",
+      "file": "MultiContract.sol",
+      "require": [
+        "Reentrancy"
+      ],
+      "errors": "none",
+      "fails": "none",
+      "infos": [
+        "contract IBank has no runtime code"
+      ],
+      "finding_contracts": [
+        "MultiContract"
+      ],
+      "analysed_contracts": [
+        "Helper",
+        "MultiContract"
+      ],
+      "exit_code": 0
+    },
+    {
+      "run": "integ-v04",
+      "file": "MultiContract.rt.hex",
+      "require": [
+        "Reentrancy"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v08",
+      "file": "ReentrancyPos.sol",
+      "require": [
+        "Reentrancy"
+      ],
+      "forbid": [
+        "Tx.Origin",
+        "Tx.Origin (possible)"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v08",
+      "file": "ReentrancyPos.rt.hex",
+      "require": [
+        "Reentrancy"
+      ],
+      "forbid": [
+        "Tx.Origin",
+        "Tx.Origin (possible)"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v08",
+      "file": "ReentrancyNeg.sol",
+      "forbid": [
+        "Reentrancy"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v08",
+      "file": "ReentrancyNeg.rt.hex",
+      "forbid": [
+        "Reentrancy"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v08",
+      "file": "TxOriginPos.sol",
+      "require": [
+        "Tx.Origin"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v08",
+      "file": "TxOriginPos.rt.hex",
+      "require": [
+        "Tx.Origin"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v08",
+      "file": "TxOriginNeg.sol",
+      "forbid": [
+        "Tx.Origin",
+        "Tx.Origin (possible)"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v08",
+      "file": "TxOriginNeg.rt.hex",
+      "forbid": [
+        "Tx.Origin",
+        "Tx.Origin (possible)"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v08",
+      "file": "RandomnessPos.sol",
+      "any_of": [
+        "Randomness Dependency",
+        "Randomness Dependency (possible)"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v08",
+      "file": "RandomnessPos.rt.hex",
+      "any_of": [
+        "Randomness Dependency",
+        "Randomness Dependency (possible)"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v08",
+      "file": "RandomnessNeg.sol",
+      "forbid": [
+        "Randomness Dependency",
+        "Randomness Dependency (possible)"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v08",
+      "file": "RandomnessNeg.rt.hex",
+      "forbid": [
+        "Randomness Dependency",
+        "Randomness Dependency (possible)"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v08",
+      "file": "Clean.sol",
+      "forbid": [
+        "*"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v08",
+      "file": "Clean.rt.hex",
+      "forbid": [
+        "*"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-v08",
+      "file": "MultiContract.sol",
+      "require": [
+        "Reentrancy"
+      ],
+      "errors": "none",
+      "fails": "none",
+      "infos": [
+        "contract IBank has no runtime code"
+      ],
+      "finding_contracts": [
+        "MultiContract"
+      ],
+      "analysed_contracts": [
+        "Helper",
+        "MultiContract"
+      ],
+      "exit_code": 0
+    },
+    {
+      "run": "integ-v08",
+      "file": "MultiContract.rt.hex",
+      "require": [
+        "Reentrancy"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-edge",
+      "file": "CompileError.sol",
+      "forbid": [
+        "*"
+      ],
+      "errors": [
+        "solc: compilation failed"
+      ],
+      "fails": "none",
+      "exit_code": 1
+    },
+    {
+      "run": "integ-edge",
+      "file": "InterfaceOnly.sol",
+      "forbid": [
+        "*"
+      ],
+      "errors": [
+        "no contract with runtime code"
+      ],
+      "fails": "none",
+      "infos": [
+        "contract InterfaceOnly has no runtime code"
+      ],
+      "exit_code": 1
+    },
+    {
+      "run": "integ-edge",
+      "file": "Empty.rt.hex",
+      "forbid": [
+        "*"
+      ],
+      "errors": [
+        "empty bytecode"
+      ],
+      "fails": "none",
+      "exit_code": 1
+    },
+    {
+      "run": "integ-edge",
+      "file": "NotHex.rt.hex",
+      "forbid": [
+        "*"
+      ],
+      "errors": [
+        "not a hex string"
+      ],
+      "fails": "none",
+      "exit_code": 1
+    },
+    {
+      "run": "integ-edge",
+      "file": "OddLength.rt.hex",
+      "forbid": [
+        "*"
+      ],
+      "errors": [
+        "odd number of hex digits"
+      ],
+      "fails": "none",
+      "exit_code": 1
+    },
+    {
+      "run": "integ-edge",
+      "file": "WithPrefix.rt.hex",
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-edge",
+      "file": "WrongName.sol",
+      "forbid": [
+        "*"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-edge",
+      "file": "OldPragma.sol",
+      "forbid": [
+        "*"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-edge",
+      "file": "Solc0410.sol",
+      "forbid": [
+        "*"
+      ],
+      "errors": "none",
+      "fails": "none"
+    },
+    {
+      "run": "integ-edge",
+      "file": "Solc040.sol",
+      "require": [
+        "Reentrancy"
+      ],
+      "errors": "none",
+      "fails": "none",
+      "_why": "exploitable reentrancy compiled with solc 0.4.0; compare with Solc040_0426.sol"
+    },
+    {
+      "run": "integ-edge",
+      "file": "Solc040_0426.sol",
+      "require": [
+        "Reentrancy"
+      ],
+      "errors": "none",
+      "fails": "none",
+      "_why": "control twin: identical source compiled with solc 0.4.26"
+    },
+    {
+      "run": "integ-edge",
+      "file": "Unlinked04.sol",
+      "require": [
+        "Reentrancy"
+      ],
+      "errors": "none",
+      "fails": "none",
+      "infos": [
+        "library placeholder"
+      ],
+      "finding_contracts": [
+        "Unlinked04"
+      ],
+      "_why": "public library call -> unlinked placeholder (solc 0.4.x format) replaced by the zero address; analysis must still find the reentrancy"
+    },
+    {
+      "run": "integ-edge",
+      "file": "Unlinked08.sol",
+      "require": [
+        "Reentrancy"
+      ],
+      "errors": "none",
+      "fails": "none",
+      "infos": [
+        "library placeholder"
+      ],
+      "finding_contracts": [
+        "Unlinked08"
+      ],
+      "_why": "same with the solc >= 0.5 placeholder format"
+    },
+    {
+      "run": "integ-edge",
+      "file": "Unlinked Space.sol",
+      "require": [
+        "Reentrancy"
+      ],
+      "errors": "none",
+      "fails": "none",
+      "infos": [
+        "library placeholder"
+      ],
+      "finding_contracts": [
+        "UnlinkedSpace"
+      ],
+      "_why": "solc 0.4.x builds the library placeholder from the source path; a path with spaces must still be replaced"
+    },
+    {
+      "run": "integ-edge",
+      "file": "Upper.rt.hex",
+      "require": [
+        "Reentrancy"
+      ],
+      "errors": "none",
+      "fails": "none",
+      "_why": "same bytes as v04/ReentrancyPos.rt.hex, but '0X' + uppercase digits (an earlier wrapper silently gave 0 findings)",
+      "same_findings_as": "integ-v04/ReentrancyPos.rt.hex"
+    },
+    {
+      "run": "integ-edge",
+      "file": "Name With Space.rt.hex",
+      "require": [
+        "Reentrancy"
+      ],
+      "errors": "none",
+      "fails": "none",
+      "_why": "same bytes as v04/ReentrancyPos.rt.hex, file name with spaces (an earlier wrapper lost the finding)",
+      "same_findings_as": "integ-v04/ReentrancyPos.rt.hex"
+    },
+    {
+      "run": "integ-main",
+      "file": "WrongName.sol",
+      "forbid": [
+        "*"
+      ],
+      "fails": [
+        "option 'main'"
+      ],
+      "_why": "with --continue-on-errors SmartBugs still runs the task; do_solidity.sh exits 127 -> SmartBugs' standard fail. Without --continue-on-errors SmartBugs core aborts before the tool runs.",
+      "exit_code": 127
+    },
+    {
+      "run": "integ-main",
+      "file": "MultiContract.sol",
+      "require": [
+        "Reentrancy"
+      ],
+      "errors": "none",
+      "fails": "none",
+      "absent_infos": [
+        "IBank"
+      ],
+      "analysed_contracts": [
+        "MultiContract"
+      ],
+      "exit_code": 0
+    },
+    {
+      "run": "integ-timeout",
+      "file": "SlowContract.rt.hex",
+      "tools": [
+        "evmlisa-conservative"
+      ],
+      "forbid": [
+        "*"
+      ],
+      "errors": [
+        "analysis stopped at the timeout"
+      ],
+      "fails": "none",
+      "exit_code": 124,
+      "max_seconds": 60,
+      "_why": "--timeout 60 reaches the wrapper through SmartBugs: EVMLiSA is stopped at 90 % (54 s) by the wrapper itself (exit 124, error), before SmartBugs would kill the container at 60 s (which would be a fail, DOCKER_TIMEOUT)"
+    },
+    {
+      "run": "integ-profiles",
+      "file": "DynJump.rt.hex",
+      "errors": "none",
+      "fails": "none",
+      "exit_code": 0,
+      "findings_differ_between_tools": true,
+      "per_tool": {
+        "evmlisa": {
+          "findings_exactly": {},
+          "infos": [
+            "incomplete control-flow graph: 2 unsound and 0 maybe-unsound jumps"
+          ]
+        },
+        "evmlisa-conservative": {
+          "findings_exactly": {
+            "Reentrancy": [
+              338,
+              537
+            ]
+          },
+          "absent_infos": [
+            "incomplete control-flow graph"
+          ]
+        }
+      },
+      "_why": "same bytes as v08/ReentrancyNeg.rt.hex: evmlisa leaves two jumps unresolved and reports nothing, evmlisa-conservative links them and reports two reentrancy warnings. Regression against configuration drift, not ground truth (in integ-v08 the same warnings are a detection deviation)"
+    },
+    {
+      "run": "integ-tasks",
+      "file": "Kinds.sol",
+      "forbid": [
+        "*"
+      ],
+      "errors": "none",
+      "fails": "none",
+      "exit_code": 0,
+      "analysed_contracts": [
+        "Kinds"
+      ]
+    },
+    {
+      "run": "integ-tasks",
+      "file": "Kinds.rt.hex",
+      "forbid": [
+        "*"
+      ],
+      "errors": "none",
+      "fails": "none",
+      "exit_code": 0,
+      "analysed_contracts": [
+        "Kinds"
+      ]
+    },
+    {
+      "run": "integ-tasks",
+      "file": "Kinds.hex",
+      "no_task": true,
+      "_why": "the tools have no bytecode mode: SmartBugs must not create a task for a plain .hex file"
+    },
+    {
+      "run": "integ-limits",
+      "file": "TopSinks.rt.hex",
+      "require_addresses": {
+        "Tx.Origin": [
+          175,
+          182,
+          189,
+          196,
+          203,
+          210,
+          217,
+          224,
+          231,
+          238,
+          245
+        ]
+      },
+      "forbid": [
+        "Reentrancy",
+        "Randomness Dependency",
+        "Randomness Dependency (possible)"
+      ],
+      "errors": "none",
+      "fails": "none"
+    }
+  ]
+}
